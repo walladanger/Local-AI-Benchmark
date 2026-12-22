@@ -124,6 +124,10 @@ footer{padding:7px 18px;border-top:1px solid var(--edge);color:var(--silver);fon
 .quick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px;padding:16px;border:1px solid var(--edge-hi);border-radius:14px;background:var(--glass)}
 .quick h2{font-size:16px;margin:0 0 4px}.quick p{color:var(--silver);font-size:12px}.quick .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .quick button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.head-tools,.preset-control{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.btn.small{padding:5px 9px;font-size:12px}.preset-control select{background:var(--smoked);color:var(--text);border:0;padding:5px;font:inherit}.preset-control{gap:0;border:1px solid var(--edge);border-radius:9px;overflow:hidden}.preset-control .btn{border:0;border-radius:0}.state-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}.state-dot.idle{background:var(--silver)}#test-state.running .state-dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+html[data-theme=lagoon] body::before{background:radial-gradient(ellipse at 75% 30%,#153c39,#101719 65%)}
+html[data-theme=copper] body::before{background:radial-gradient(ellipse at 75% 30%,#41291d,#171312 65%)}
+@media print{body{overflow:visible;background:white;color:black}body::before,header,footer,.toolbar,.overlay,.btnrow{display:none!important}#app,main{height:auto;overflow:visible;display:block}.tablewrap{max-height:none;overflow:visible;background:white}th,td{color:black;background:white;white-space:normal}.chartwrap{background:white;color:black}}
 </style>
 </head>
 <body>
@@ -137,6 +141,13 @@ footer{padding:7px 18px;border-top:1px solid var(--edge);color:var(--silver);fon
   <button data-view="logs" onclick="showView('logs')">Logs</button>
  </nav>
  <div class="chips" id="chips"></div>
+ <div class="head-tools">
+ <span class="chip"><i class="state-dot"></i>Local workspace</span>
+ <span class="chip" id="test-state"><i class="state-dot idle"></i>Tests idle</span>
+ <span class="preset-control"><button class="btn small" aria-label="Previous visual preset" onclick="cycleTheme(-1)">‹</button><select id="theme-name" aria-label="Visual preset" onchange="selectTheme(this.value)"><option value="obsidian">Black Glass</option><option value="lagoon">Lagoon</option><option value="copper">Copper</option></select><button class="btn small" aria-label="Next visual preset" onclick="cycleTheme(1)">›</button></span>
+ <button class="btn small" title="Refresh hardware and run status" aria-label="Refresh" onclick="refreshSys();pollRuns()">↻</button>
+ <button class="btn small" title="Previous page" aria-label="Previous page" onclick="previousView()">←</button>
+ </div>
 </header>
 <main id="main"></main>
 <footer><span id="footstatus">Connecting…</span><span id="footruns"></span></footer>
@@ -231,6 +242,10 @@ function renderResults(rows){
  $('#main').innerHTML=`
   <div class="toolbar">
    <input placeholder="Search results…" value="${esc(SEARCH)}" oninput="SEARCH=this.value;renderResults(window.__rows)">
+   <button class="btn ghost" onclick="exportReport('md')">Markdown</button>
+   <button class="btn ghost" onclick="exportReport('json')">JSON</button>
+   <button class="btn ghost" onclick="printReport()">PDF / Print</button>
+   <button class="btn ghost" onclick="exportGraph()">Graph SVG</button>
    <button class="btn ghost" onclick="exportCSV()">⬇ Export CSV</button>
    <button class="btn ghost" onclick="copyRows()">⧉ Copy selected</button>
    <button class="btn ghost" onclick="openSelected()">📂 Open raw</button>
@@ -253,6 +268,26 @@ function metricSummary(r){
 function sortBy(c){if(SORT.col===c)SORT.dir*=-1;else SORT={col:c,dir:1};renderResults(window.__rows||[])}
 function toggleSel(id,tr){if(SEL.has(id))SEL.delete(id);else SEL.add(id);tr.classList.toggle('sel')}
 function csvCell(v){v=String(v??'');if(/^[=+@\-]/.test(v.trimStart()))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function reportRows(){return (window.__rows||[]).filter(r=>!SEARCH||JSON.stringify(r).toLowerCase().includes(SEARCH.toLowerCase()))}
+function downloadText(name,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportReport(format){
+ const rows=reportRows();
+ if(format==='json')return downloadText('benchmark-results.json',JSON.stringify(rows,null,2),'application/json');
+ const md=v=>String(v??'').replace(/\|/g,'\\|').replace(/[\r\n]/g,' ');
+ const lines=['# Benchmark results','','| Started | Tool | Model | Status | Throughput |','| --- | --- | --- | --- | --- |',...rows.map(r=>'| '+[r.started,r.tool,r.model,r.status,metricSummary(r)].map(md).join(' | ')+' |')];
+ downloadText('benchmark-results.md',lines.join('\\n'),'text/markdown');
+}
+function printReport(){window.print()}
+function exportGraph(){
+ const rows=(SEL.size?reportRows().filter(r=>SEL.has(r.runId)):reportRows());
+ const bars=rows.flatMap(r=>(r.metrics||[]).map(m=>({label:[r.tool,r.model,m.Workload||m.t].filter(Boolean).join(' · '),value:Number(m.TokensPerSecond??m.n)}))).filter(b=>Number.isFinite(b.value)&&b.value>=0);
+ if(!bars.length)return alert('No throughput measurements to export.');
+ const max=Math.max(1,...bars.map(b=>b.value)),height=64+bars.length*30;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="${height}" viewBox="0 0 1000 ${height}"><rect width="100%" height="100%" fill="#101012"/><g font-family="Segoe UI, sans-serif" fill="#f4f4f5"><text x="20" y="30" font-size="18">Measured throughput (tokens/s)</text>${bars.map((b,i)=>{const y=48+i*30;return `<text x="20" y="${y+15}" font-size="11">${esc(b.label.slice(0,55))}</text><rect x="420" y="${y}" width="${b.value/max*490}" height="19" rx="4" fill="#8b5cf6"/><text x="920" y="${y+15}" font-size="12">${b.value.toFixed(2)}</text>`}).join('')}</g></svg>`;
+ downloadText('benchmark-throughput.svg',svg,'image/svg+xml');
+}
 function exportCSV(){
  const rows=(window.__rows||[]).filter(r=>!SEARCH||JSON.stringify(r).toLowerCase().includes(SEARCH.toLowerCase()));
  const head=['started','tool','phase','experiment','status','gpus','model','prompt','generation','repeats','metrics'];
@@ -276,7 +311,9 @@ function renderChart(){
  $('#main').innerHTML=`<div class="section-title">Measured throughput — selected runs</div><div class="chartwrap">${bars.map(b=>`<div class="bar"><div class="lbl" title="${esc(b.lbl)}">${esc(b.lbl)}</div><div class="track"><div class="fill" style="width:${(b.val/max*100).toFixed(1)}%"></div></div><div class="val">${b.val.toFixed(2)}</div></div>`).join('')}</div><div class="btnrow"><button class="btn ghost" onclick="showView('results')">← Back to results</button></div>`;
 }
 async function showViewLogs(){try{const j=await api('/api/logs');$('#main').innerHTML=`<pre class="log">${esc((j.lines||[]).join('\n'))||'(empty)'}</pre>`}catch(e){$('#main').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-function showView(v){VIEW=v;V=$$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='results')loadResults();else if(v==='logs')showViewLogs();else renderGrid(v)}
+const viewHistory=[];
+function previousView(){if(viewHistory.length)showView(viewHistory.pop(),true)}
+function showView(v,back=false){if(v!==VIEW&&!back)viewHistory.push(VIEW);VIEW=v;$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='results')loadResults();else if(v==='logs')showViewLogs();else renderGrid(v)}
 async function loadResults(){try{const j=await api('/api/results');renderResults(j.rows||[])}catch(e){$('#main').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 
 async function openTile(id){
@@ -341,10 +378,19 @@ async function startRun(){
  }catch(e){$('#runstatus').textContent='error: '+e.message}
 }
 async function cancelRuns(){try{await api('/api/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({runId:'*'})});$('#footstatus').textContent='cancel requested'}catch(e){alert(e.message)}}
+const themes=[['obsidian','Black Glass'],['lagoon','Lagoon'],['copper','Copper']];
+let themeIndex=Math.max(0,themes.findIndex(t=>t[0]===localStorage.getItem('benchmark-theme')));
+function applyTheme(){document.documentElement.dataset.theme=themes[themeIndex][0];$('#theme-name').value=themes[themeIndex][0]}
+function selectTheme(value){const i=themes.findIndex(t=>t[0]===value);if(i<0)return;themeIndex=i;localStorage.setItem('benchmark-theme',value);applyTheme()}
+function cycleTheme(delta){themeIndex=(themeIndex+delta+themes.length)%themes.length;localStorage.setItem('benchmark-theme',themes[themeIndex][0]);applyTheme()}
+applyTheme();
 let pollTimer=null;
 async function pollRuns(){
  clearTimeout(pollTimer);
  try{const j=await api('/api/run-status');const runs=j.runs||[];
+  const active=runs.filter(r=>r.running).length;
+  $('#test-state').classList.toggle('running',active>0);
+  $('#test-state').innerHTML='<i class="state-dot '+(active?'':'idle')+'"></i>'+(active?'Tests running ('+active+')':'Tests idle');
   $('#footruns').textContent=runs.length?`${runs.filter(r=>r.running).length} run(s) active`:'';
   if(runs.some(r=>r.running)){pollTimer=setTimeout(pollRuns,2000);$('#runstatus').innerHTML='<span class="spin"></span>benchmark running — poll results after finish'}
   else if(runs.length){loadResults();$('#runstatus').textContent='finished — see Results & scores'}
