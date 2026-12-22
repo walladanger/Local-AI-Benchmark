@@ -1,0 +1,12 @@
+[
+  {
+    "id": "llama-cpp-cuda",
+    "name": "Official llama.cpp (win-cuda-12.4 x64)",
+    "repo": "ggml-org/llama.cpp",
+    "tag": "b13171",
+    "assetTemplate": "llama-{tag}-bin-win-cuda-12.4-x64.zip",
+    "installDir": "llama-cpp-cuda",
+    "exes": ["llama-bench.exe", "llama-server.exe", "llama-cli.exe", "llama-quantize.exe"],
+    "note": "Pinned build tag; SHA256 TOFU-pinned on first install and verified on every reinstall. CUDA 12.4 runtime bundled — works on RTX 3090/4070 with driver 621.14."
+  }
+]

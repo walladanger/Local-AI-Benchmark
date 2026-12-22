@@ -1,0 +1,10 @@
+**/__pycache__/
+*.pyc
+AI-Benchmarks/tools/
+AI-Benchmarks/logs/
+AI-Benchmarks/results/
+*.log
+*.exe
+*.dll
+*.zip
+.env

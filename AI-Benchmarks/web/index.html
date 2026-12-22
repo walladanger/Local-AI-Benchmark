@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Benchmark Control Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════ Obsidian Black Glass UI ══════ */
+:root{
+  --obsidian:#050505; --charcoal:#0D0D0F; --smoked:#18181B; --graphite:#27272A;
+  --purple:#392452; --burgundy:#421C2B; --midnight:#19233D; --teal:#142C29;
+  --silver:#A1A1AA; --text:#F4F4F5;
+  --glass:rgba(24,24,27,.55); --glass2:rgba(39,39,42,.45); --edge:rgba(244,244,245,.09); --edge-hi:rgba(244,244,245,.16);
+  --ok:#4ade80; --warn:#fbbf24; --proto:#818cf8; --bad:#f87171;
+  --r:10px; --blur:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  color:var(--text);
+  font-family:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
+  font-size:13.5px;overflow:hidden;
+  background:var(--obsidian);
+}
+/* ambient mesh — felt, not seen (user-specified palette/positions) */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(ellipse at 85% 85%, rgba(75,30,85,0.16), transparent 55%),
+   radial-gradient(ellipse at 90% 35%, rgba(95,25,45,0.10), transparent 50%),
+   radial-gradient(ellipse at 25% 40%, rgba(20,65,55,0.12), transparent 60%),
+   radial-gradient(ellipse at 65% 75%, rgba(25,35,85,0.14), transparent 55%),
+   #101012;
+  animation:ambient 90s ease-in-out infinite alternate;
+}
+@keyframes ambient{from{transform:scale(1) translateY(0)}to{transform:scale(1.04) translateY(-1%)}}
+#app{display:flex;flex-direction:column;height:100vh;position:relative;z-index:1}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--edge);flex-wrap:wrap;
+  background:rgba(13,13,15,.5);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:.2px}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #c4b5fd, #6d28d9 70%);box-shadow:0 0 12px rgba(139,92,246,.55)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;color:var(--silver);padding:7px 14px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;transition:all .2s cubic-bezier(.2,.8,.2,1)}
+nav button:hover{color:var(--text);background:rgba(244,244,245,.05)}
+nav button.active{color:var(--text);background:var(--glass2);border-color:var(--edge-hi);box-shadow:inset 0 1px 0 rgba(244,244,245,.08), 0 2px 12px rgba(0,0,0,.35)}
+.chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:rgba(24,24,27,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:999px;padding:4px 11px;font-size:11.5px;color:var(--silver);white-space:nowrap;box-shadow:inset 0 1px 0 rgba(244,244,245,.05)}
+.chip b{color:var(--text);font-weight:600}
+main{flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--graphite) transparent}
+main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(--graphite);border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+/* tiles: smoked glass sheets */
+.tile{position:relative;background:linear-gradient(165deg, rgba(24,24,27,.62) 0%, rgba(13,13,15,.5) 100%);
+  backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);
+  border:1px solid var(--edge);border-radius:14px;padding:16px;min-height:160px;cursor:pointer;display:flex;flex-direction:column;gap:8px;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s, box-shadow .22s;overflow:hidden;
+  box-shadow:0 4px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(244,244,245,.07)}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(320px 140px at 50% -30%, rgba(244,244,245,.09), transparent 70%);opacity:0;transition:opacity .3s}
+.tile::after{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(244,244,245,.22),transparent);opacity:.6}
+.tile:hover{transform:translateY(-3px);border-color:var(--edge-hi);box-shadow:0 16px 44px rgba(0,0,0,.55), 0 0 0 1px rgba(244,244,245,.06), inset 0 1px 0 rgba(244,244,245,.1)}
+.tile:hover::before{opacity:1}
+.tile .icon{font-size:26px;line-height:1;filter:saturate(.85)}
+.tile .name{font-weight:600;font-size:14px;line-height:1.3;letter-spacing:.1px}
+.tile .stage{margin-top:auto;font-size:10.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:999px;width:fit-content}
+.stage.prototype{color:var(--proto);background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.28)}
+.stage.required{color:var(--warn);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.24)}
+.stage.ready{color:var(--ok);background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.26)}
+.section-title{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--silver);margin:4px 0 14px}
+/* modal: floating glass sheet */
+.overlay{position:fixed;inset:0;background:rgba(5,5,5,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50}
+.overlay.show{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:min(720px,94vw);max-height:88vh;overflow-y:auto;background:rgba(13,13,15,.72);backdrop-filter:blur(32px) saturate(1.35);-webkit-backdrop-filter:blur(32px) saturate(1.35);
+  border:1px solid var(--edge-hi);border-radius:16px;padding:24px;box-shadow:0 32px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(244,244,245,.09);animation:rise .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(14px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+.modal h2{font-size:17px;font-weight:600;margin-bottom:4px;letter-spacing:.1px}
+.modal .sub{color:var(--silver);font-size:12.5px;margin-bottom:18px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--silver);margin-bottom:5px;text-transform:uppercase;letter-spacing:.7px}
+.field input[type=number],.field input[type=text],.field select{width:100%;background:rgba(24,24,27,.6);border:1px solid var(--edge);color:var(--text);border-radius:var(--r);padding:8px 11px;font-size:13.5px;font-family:inherit;outline:none;transition:border-color .2s, box-shadow .2s}
+.field input:focus,.field select:focus{border-color:rgba(161,161,170,.45);box-shadow:0 0 0 3px rgba(161,161,170,.08)}
+.gpurow{display:flex;align-items:center;gap:10px;background:rgba(24,24,27,.5);border:1px solid var(--edge);border-radius:var(--r);padding:9px 13px;margin-bottom:7px;transition:border-color .2s}
+.gpurow:hover{border-color:var(--edge-hi)}
+.gpurow input{width:16px;height:16px;accent-color:#8b5cf6}
+.gpurow .gname{font-weight:600;font-size:13px}
+.gpurow .gsub{color:var(--silver);font-size:11.5px;margin-left:auto;font-family:Consolas,monospace}
+.warnbox{background:rgba(66,28,43,.35);border:1px solid rgba(251,191,36,.3);color:#fcd9a0;border-radius:var(--r);padding:11px 13px;font-size:12.5px;margin:10px 0;display:none;backdrop-filter:blur(12px)}
+.warnbox.show{display:block;animation:fade .25s ease}
+.btnrow{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{border:1px solid var(--edge);border-radius:var(--r);padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s cubic-bezier(.2,.8,.2,1);background:rgba(24,24,27,.55);color:var(--text);backdrop-filter:blur(12px)}
+.btn:hover{border-color:var(--edge-hi);background:rgba(39,39,42,.6);box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.btn.primary{background:linear-gradient(160deg, rgba(109,74,155,.55), rgba(57,36,82,.65));border-color:rgba(167,139,250,.35);color:#ede9fe;box-shadow:0 4px 20px rgba(88,28,135,.35), inset 0 1px 0 rgba(244,244,245,.12)}
+.btn.primary:hover{filter:brightness(1.15);box-shadow:0 6px 26px rgba(88,28,135,.45)}
+.btn.danger{background:rgba(66,28,43,.4);border-color:rgba(248,113,113,.3);color:#fca5a5}
+.btn.danger:hover{border-color:rgba(248,113,113,.5)}
+.status-line{margin-top:12px;font-size:12px;color:var(--silver);font-family:Consolas,monospace;min-height:16px}
+/* results table: glass sheet */
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.toolbar input{background:rgba(24,24,27,.6);border:1px solid var(--edge);color:var(--text);border-radius:var(--r);padding:8px 13px;min-width:250px;outline:none;font-family:inherit;font-size:13px;backdrop-filter:blur(12px)}
+.toolbar input:focus{border-color:rgba(161,161,170,.45)}
+.tablewrap{border:1px solid var(--edge);border-radius:14px;overflow:auto;max-height:70vh;background:rgba(13,13,15,.45);backdrop-filter:blur(20px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+table{width:100%;border-collapse:collapse}
+th{background:rgba(24,24,27,.7);text-align:left;padding:9px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--silver);cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0;border-bottom:1px solid var(--edge-hi)}
+th:hover{color:var(--text)}
+td{padding:8px 12px;border-top:1px solid rgba(244,244,245,.05);font-size:12.5px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+tr:hover td{background:rgba(244,244,245,.035)}
+tr.sel td{background:rgba(139,92,246,.1)}
+.pill{padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:600;border:1px solid transparent}
+.pill.ok{background:rgba(74,222,128,.08);color:var(--ok);border-color:rgba(74,222,128,.25)}
+.pill.bad{background:rgba(248,113,113,.08);color:var(--bad);border-color:rgba(248,113,113,.25)}
+.pill.warn{background:rgba(251,191,36,.08);color:var(--warn);border-color:rgba(251,191,36,.22)}
+pre.log{background:rgba(5,5,5,.7);border:1px solid var(--edge);border-radius:14px;padding:16px;font-family:Consolas,monospace;font-size:12px;color:#c4c4cc;white-space:pre-wrap;max-height:70vh;overflow-y:auto;backdrop-filter:blur(16px)}
+.chartwrap{background:rgba(24,24,27,.45);border:1px solid var(--edge);border-radius:14px;padding:16px;margin-top:14px;backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(244,244,245,.06)}
+.bar{display:flex;align-items:center;gap:10px;margin:5px 0}
+.bar .lbl{width:220px;font-size:12px;color:var(--silver);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{flex:1;background:rgba(5,5,5,.6);border-radius:6px;height:20px;overflow:hidden;border:1px solid rgba(244,244,245,.05)}
+.bar .fill{height:100%;background:linear-gradient(90deg, rgba(57,36,82,.9), rgba(109,74,155,.75));border-radius:6px;transition:width .7s cubic-bezier(.2,.8,.2,1);box-shadow:inset 0 1px 0 rgba(244,244,245,.15)}
+.bar .val{width:88px;font-weight:600;font-size:12.5px}
+.empty{color:var(--silver);padding:36px;text-align:center}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--graphite);border-top-color:#a78bfa;border-radius:50%;animation:sp .9s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{padding:7px 18px;border-top:1px solid var(--edge);color:var(--silver);font-size:11.5px;display:flex;gap:16px;align-items:center;background:rgba(13,13,15,.5);backdrop-filter:blur(24px)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="logo"><span class="dot"></span>AI Benchmark Control Center <span style="color:var(--dim);font-weight:400;font-size:12px">v0.5-web</span></div>
+ <nav id="nav">
+  <button data-view="benchmark" class="active" onclick="showView('benchmark')">Benchmarks</button>
+  <button data-view="runtime" onclick="showView('runtime')">Model runtimes</button>
+  <button data-view="results" onclick="loadResults()">Results &amp; scores</button>
+  <button data-view="logs" onclick="showView('logs')">Logs</button>
+ </nav>
+ <div class="chips" id="chips"></div>
+</header>
+<main id="main"></main>
+<footer><span id="footstatus">Connecting…</span><span id="footruns"></span></footer>
+</div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* Lucide-style inline SVG icons (stroke-based, self-contained, offline-safe) */
+const L={
+ brain:'<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.04Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.04Z"/>',
+ bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+ flask:'<path d="M10 2v7.5L4.5 20a1 1 0 0 0 .9 1.5h13.2a1 1 0 0 0 .9-1.5L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ thermo:'<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/>',
+ chart:'<line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ cpu:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+ db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+ bot:'<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" x2="8" y1="16" y2="16"/><line x1="16" x2="16" y1="16" y2="16"/>',
+ radio:'<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.4"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.4"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>',
+ compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+ gamepad:'<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+ rocket:'<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+ feather:'<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" x2="2" y1="8" y2="22"/><line x1="17.5" x2="9" y1="15" y2="15"/>',
+ layers:'<path d="m12 2 8.5 4.8v10.4L12 22l-8.5-4.8V6.8z"/><path d="m12 22v-9.5"/><path d="m3.5 6.8 8.5 5.7 8.5-5.7"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+ box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+};
+const ICONS={LocalLLM:'brain','llama-bench':'bolt',Unlock:'bolt',nvbandwidth:'link',MLPerf:'flag',gBench:'flask',OCCT:'flame',HWiNFO:'thermo',Procyon:'chart',LocalScore:'target','gpu-bench':'cpu',AIDA64:'db',GeekbenchAI:'bot',llmservebench:'radio',GuideLLM:'compass','3DMark':'gamepad',llama:'bolt',QwenEngine:'brain',Ampere:'cpu',DFlash:'bolt',Ollama:'brain',LMStudio:'monitor',ExLlamaV3:'box',KoboldCpp:'feather',KoboldVariants:'feather',Ninfer:'rocket',Unsloth:'feather',vLLM:'settings',Strata:'layers',Custom:'settings'};
+function icon(id,size){
+ const inner=L[ICONS[id]]||L.box;
+ return `<svg width="${size||26}" height="${size||26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--silver)">${inner}</svg>`;
+}
+const stageClass=s=>s&&s.startsWith('Prototype')?'prototype':(s&&s.startsWith('Ready')?'ready':'required');
+let CAT=[], SYS={gpus:[]}, VIEW='benchmark', SORT={col:null,dir:1}, SEARCH='', SEL=new Set(), RUNNING={};
+
+async function api(path,opts){const r=await fetch(path,opts);const j=await r.json();if(j.ok===false)throw new Error(j.error||'error');return j}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function refreshSys(){try{SYS=await api('/api/system');renderChips()}catch(e){$('#footstatus').textContent='server unreachable: '+e.message}}
+function renderChips(){
+ const g=SYS.gpus||[];
+ $('#chips').innerHTML=[
+  `<span class="chip">🖥️ <b>${esc(SYS.cpu||'?')}</b></span>`,
+  `<span class="chip">RAM <b>${SYS.ramUsedGiB}/${SYS.ramTotalGiB} GiB</b></span>`,
+  ...g.map(x=>`<span class="chip">🎮 <b>${esc(x.name.replace('NVIDIA GeForce RTX ','RTX '))}</b> ${x.usedMiB}/${x.totalMiB} MiB</span>`)
+ ].join('');
+}
+function tileHTML(e){
+ return `<div class="tile" data-id="${esc(e.id)}" onclick="openTile('${esc(e.id)}')">
+  <div class="icon">${icon(e.id)}</div>
+  <div class="name">${esc(e.name)}</div>
+  <div class="stage ${stageClass(e.stage)}">${esc(e.stage)}</div></div>`;
+}
+function renderGrid(view){
+ const items=CAT.filter(e=>e.category===view);
+ $('#main').innerHTML=`<div class="grid">${items.map(tileHTML).join('')}</div>`;
+}
+function renderResults(rows){
+ const cols=['started','tool','phase','experiment','status','gpus','model','prompt','generation','repeats','t/s'];
+ let f=rows;
+ if(SEARCH){const q=SEARCH.toLowerCase();f=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q))}
+ if(SORT.col){f=[...f].sort((a,b)=>{const x=a[SORT.col]??'',y=b[SORT.col]??'';return (x>y?1:x<y?-1:0)*SORT.dir})}
+ const statusPill=s=>`<span class="pill ${s&&s.startsWith('completed')?'ok':(s&&['failed','timeout'].includes(s)?'bad':'warn')}">${esc(s||'—')}</span>`;
+ $('#main').innerHTML=`
+  <div class="toolbar">
+   <input placeholder="Search results…" value="${esc(SEARCH)}" oninput="SEARCH=this.value;renderResults(window.__rows)">
+   <button class="btn ghost" onclick="exportCSV()">⬇ Export CSV</button>
+   <button class="btn ghost" onclick="copyRows()">⧉ Copy selected</button>
+   <button class="btn ghost" onclick="openSelected()">📂 Open raw</button>
+   <button class="btn ghost" onclick="renderChart()">📊 Chart selected</button>
+   <span style="color:var(--silver);font-size:11.5px">${f.length} of ${rows.length} runs · click headers to sort · click rows to select</span>
+  </div>
+  <div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th onclick="sortBy('${c}')">${c}${SORT.col===c?(SORT.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
+  <tbody>${f.map((r,i)=>`<tr class="${SEL.has(r.runId)?'sel':''}" onclick="toggleSel('${esc(r.runId)}',this)">
+   <td>${esc((r.started||'').slice(0,19).replace('T',' '))}</td><td>${esc(r.tool)}</td><td>${esc(r.phase)}</td><td>${esc(r.experiment)}</td>
+   <td>${statusPill(r.status)}</td><td>${esc((r.gpus||[]).map(g=>g.slice(0,12)).join(', '))}</td><td>${esc(r.model)}</td>
+   <td>${esc(r.prompt)}</td><td>${esc(r.generation)}</td><td>${esc(r.repeats)}</td><td>${esc(metricSummary(r))}</td>
+  </tr>`).join('')||'<tr><td colspan="11" class="empty">No results yet — run a benchmark first.</td></tr>'}</tbody></table></div>`;
+ window.__rows=rows;
+}
+function metricSummary(r){
+ const m=r.metrics||[];
+ if(!m.length)return '';
+ return m.map(x=>`${x.Workload||x.t}: ${(x.TokensPerSecond??x.n??0).toFixed?Number(x.TokensPerSecond??x.n).toFixed(2):x.TokensPerSecond??x.n}`).join('; ');
+}
+function sortBy(c){if(SORT.col===c)SORT.dir*=-1;else SORT={col:c,dir:1};renderResults(window.__rows||[])}
+function toggleSel(id,tr){if(SEL.has(id))SEL.delete(id);else SEL.add(id);tr.classList.toggle('sel')}
+function csvCell(v){v=String(v??'');if(/^[=+@\-]/.test(v.trimStart()))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function exportCSV(){
+ const rows=(window.__rows||[]).filter(r=>!SEARCH||JSON.stringify(r).toLowerCase().includes(SEARCH.toLowerCase()));
+ const head=['started','tool','phase','experiment','status','gpus','model','prompt','generation','repeats','metrics'];
+ const lines=[head.map(csvCell).join(',')];
+ for(const r of rows)lines.push([r.started,r.tool,r.phase,r.experiment,r.status,(r.gpus||[]).join(' '),r.model,r.prompt,r.generation,r.repeats,metricSummary(r)].map(csvCell).join(','));
+ const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abcc-export.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function copyRows(){
+ const rows=(window.__rows||[]).filter(r=>SEL.has(r.runId));
+ if(!rows.length)return alert('Select rows first (click them).');
+ navigator.clipboard.writeText(rows.map(r=>[r.started,r.tool,r.phase,r.status,(r.gpus||[]).join(','),r.model,metricSummary(r)].join('\t')).join('\n'));
+ $('#footstatus').textContent=`Copied ${rows.length} row(s)`;
+}
+function openSelected(){const r=(window.__rows||[]).find(x=>SEL.has(x.runId));if(!r)return alert('Select a row first.');fetch('/api/open?runId='+encodeURIComponent(r.runId))}
+function renderChart(){
+ const rows=(window.__rows||[]).filter(r=>SEL.has(r.runId)&&r.metrics&&r.metrics.length);
+ if(!rows.length)return alert('Select completed runs with metrics first.');
+ const bars=rows.flatMap(r=>(r.metrics||[]).map(m=>({lbl:`${(r.tool||'')} ${m.Workload||m.t} [${(r.experiment||'')} ${(r.phase||'')}]`,val:Number(m.TokensPerSecond??m.n??0)})));
+ const max=Math.max(...bars.map(b=>b.val),1);
+ $('#main').innerHTML=`<div class="section-title">Measured throughput — selected runs</div><div class="chartwrap">${bars.map(b=>`<div class="bar"><div class="lbl" title="${esc(b.lbl)}">${esc(b.lbl)}</div><div class="track"><div class="fill" style="width:${(b.val/max*100).toFixed(1)}%"></div></div><div class="val">${b.val.toFixed(2)}</div></div>`).join('')}</div><div class="btnrow"><button class="btn ghost" onclick="showView('results')">← Back to results</button></div>`;
+}
+async function showViewLogs(){try{const j=await api('/api/logs');$('#main').innerHTML=`<pre class="log">${esc((j.lines||[]).join('\n'))||'(empty)'}</pre>`}catch(e){$('#main').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+function showView(v){VIEW=v;V=$$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='results')loadResults();else if(v==='logs')showViewLogs();else renderGrid(v)}
+async function loadResults(){try{const j=await api('/api/results');renderResults(j.rows||[])}catch(e){$('#main').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+
+async function openTile(id){
+ const e=CAT.find(x=>x.id===id);if(!e)return;
+ const isBench=e.category==='benchmark';
+ const gpus=(SYS.gpus||[]);
+ $('#modal').innerHTML=`
+  <h2 style="display:flex;align-items:center;gap:10px">${icon(id,20)} ${esc(e.name)}</h2>
+  <div class="sub">${esc(e.category)} · <span class="stage ${stageClass(e.stage)}" style="font-size:10px">${esc(e.stage)}</span>${e.url?` · <a href="${esc(e.url)}" style="color:var(--accent)" target="_blank">upstream</a>`:''}</div>
+  ${e.dashboardNotes?`<div style="color:var(--dim);font-size:13px;margin-bottom:14px">${esc(e.dashboardNotes)}</div>`:''}
+  ${isBench&&id==='llama-bench'?`
+   <div class="field"><label>GPU selection (actual UUIDs)</label>${gpus.map((g,i)=>`<div class="gpurow"><input type="checkbox" class="gpuchk" data-uuid="${esc(g.UUID)}" data-name="${esc(g.name)}" ${g.name.includes('3090')?'checked':''}><span class="gname">${esc(g.name)}</span><span class="gsub">${esc(g.UUID.slice(0,20))}… · ${g.usedMiB}/${g.totalMiB} MiB</span></div>`).join('')||'<div class="empty">No GPUs detected</div>'}</div>
+   <div class="field"><label style="display:flex;gap:8px;align-items:center;text-transform:none"><input type="checkbox" id="mixedchk" style="width:16px;height:16px;accent-color:var(--warn)"> Allow mixed 3090+4070 in one benchmark (opt-in)</label></div>
+   <div class="warnbox" id="mixedwarn">⚠️ Mixed mode: the RTX 4070 sits on a PCIe x1 link and drives your display. Shared inference across it will be slower and can affect desktop smoothness. You must confirm each launch.</div>
+   <div class="field"><label>GGUF model (scanned from D:\MODELS)</label><select id="f-model" onchange="$('#f-model-path').value=this.value"></select><input type="text" id="f-model-path" placeholder="or paste an exact path" style="margin-top:6px"></div>
+   <div class="field"><label>Presets</label><div style="display:flex;gap:8px"><select id="f-preset" style="flex:1"></select><button class="btn ghost" onclick="savePreset()">💾 Save</button><button class="btn ghost" onclick="loadPreset()">📂 Load</button><button class="btn ghost" onclick="deletePreset()">🗑 Delete</button></div></div>
+   <div class="field"><label>llama-bench.exe</label><input type="text" id="f-exe" placeholder="auto-detect or paste path" value=""></div>
+   <div class="field"><label>Pinned tool downloads (on demand, SHA256-verified)</label><div id="tools-list" style="display:flex;flex-direction:column;gap:6px"></div></div>
+   <div class="field" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+    <div><label>Prompt tokens</label><input type="number" id="f-prompt" value="2048" min="1"></div>
+    <div><label>Generation</label><input type="number" id="f-gen" value="128" min="1"></div>
+    <div><label>Repeats</label><input type="number" id="f-rep" value="3" min="1"></div>
+    <div><label>Layers (-ngl)</label><input type="number" id="f-layers" value="999" min="1"></div>
+    <div><label>Batch</label><input type="number" id="f-batch" value="512" min="1"></div>
+    <div><label>Threads</label><input type="number" id="f-threads" value="8" min="1"></div>
+   </div>
+   <div class="field"><label>Phase / experiment</label><div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><select id="f-phase"><option>PRE</option><option>POST</option><option>Diagnostic</option></select><input type="text" id="f-exp" value="baseline"></div></div>
+   <div class="btnrow"><button class="btn primary" onclick="startRun()">▶ Run benchmark</button><button class="btn danger" onclick="cancelRuns()">■ Cancel</button><button class="btn ghost" onclick="closeModal()">Close</button></div>
+   <div class="status-line" id="runstatus"></div>`
+  :`<div class="status-line">Adapter pending — this tile shows catalog metadata only. Automated install/launch/result integration is on the build list.</div><div class="btnrow"><button class="btn ghost" onclick="closeModal()">Close</button></div>`}`;
+ $('#overlay').classList.add('show');
+ const mc=$('#mixedchk');if(mc)mc.onchange=()=>$('#mixedwarn').classList.toggle('show',mc.checked);
+ if(isBench&&id==='llama-bench'){loadModels();loadPresets();loadTools()}
+}
+async function loadTools(){try{const j=await api('/api/tools');const el=$('#tools-list');if(!el)return;
+ el.innerHTML=(j.tools||[]).map(t=>`<div class="gpurow"><span class="gname">${esc(t.name)}</span><span class="gsub">${esc(t.tag)} · ${t.installed?'installed '+t.exeCount+'/'+t.of:'not installed'}${t.pinned?' · hash-pinned':''}</span><button class="btn" style="padding:5px 12px;font-size:12px" onclick="installTool('${esc(t.id)}',this)">${t.installed?'Repair':'⬇ Install'}</button></div>`).join('')||'<div class="empty">No pinned tools registered</div>';
+}catch(e){}}
+async function installTool(id,btn){
+ if(!confirm('Download and install pinned tool "'+id+'"? This fetches the official release and verifies the SHA256.'))return;
+ btn.disabled=true;btn.textContent='Downloading…';
+ try{const j=await api('/api/tools/install',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  btn.textContent='Installed ✓';$('#footstatus').textContent='Installed: '+j.installed.join(', ');
+  if(id.includes('llama')&&j.installed.includes('llama-bench.exe')){$('#f-exe').value=j.dest+'\\llama-bench.exe';registerExeLocal()}
+  loadTools();
+ }catch(e){btn.disabled=false;btn.textContent='Install';alert(e.message)}
+}
+function registerExeLocal(){/* exe path field filled; Run-Job also auto-detects tools\llama */}
+async function loadModels(){try{const j=await api('/api/models');const sel=$('#f-model');sel.innerHTML='<option value="">— choose a model —</option>'+ (j.models||[]).map(m=>`<option value="${esc(m.path)}" title="${esc(m.path)}">${esc(m.name)} (${m.sizeGiB} GiB, ${esc(m.modified)})</option>`).join('')}catch(e){}}
+async function loadPresets(){try{const j=await api('/api/presets');$('#f-preset').innerHTML='<option value="">— preset —</option>'+(j.presets||[]).map(p=>`<option>${esc(p.name)}</option>`).join('')}catch(e){}}
+function currentForm(){return {tool:'llama-bench',model:$('#f-model-path').value||$('#f-model').value,exe:$('#f-exe').value,prompt:+$('#f-prompt').value,generation:+$('#f-gen').value,repeats:+$('#f-rep').value,layers:+$('#f-layers').value,batch:+$('#f-batch').value,threads:+$('#f-threads').value,phase:$('#f-phase').value,experiment:$('#f-exp').value,gpus:$$('.gpuchk:checked').map(c=>c.dataset.uuid),allowMixed:!!($('#mixedchk')&&$('#mixedchk').checked)}}
+async function savePreset(){const name=prompt('Preset name:');if(!name)return;try{await api('/api/presets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({name},currentForm()))});$('#footstatus').textContent='preset saved: '+name;loadPresets()}catch(e){alert(e.message)}}
+async function loadPreset(){const name=$('#f-preset').value;if(!name)return alert('choose a preset');try{const j=await api('/api/preset-load?name='+encodeURIComponent(name));const p=j.preset;$('#f-model-path').value=p.model||'';$('#f-exe').value=p.exe||'';$('#f-prompt').value=p.prompt;$('#f-gen').value=p.generation;$('#f-rep').value=p.repeats;$('#f-layers').value=p.layers;$('#f-batch').value=p.batch;$('#f-threads').value=p.threads;$('#f-phase').value=p.phase;$('#f-exp').value=p.experiment;(p.gpus||[]).forEach(g=>{const c=$$('.gpuchk').find(x=>x.dataset.uuid===g);if(c)c.checked=true});$('#footstatus').textContent='preset loaded: '+name+' (GPU selection still requires your explicit confirmation for mixed mode)'}catch(e){alert(e.message)}}
+async function deletePreset(){const name=$('#f-preset').value;if(!name)return alert('choose a preset');if(!confirm('Delete preset '+name+'?'))return;try{await api('/api/presets',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});loadPresets()}catch(e){alert(e.message)}}
+function closeModal(){$('#overlay').classList.remove('show')}
+async function startRun(){
+ const body=Object.assign(currentForm(),{timeoutSeconds:3600});
+ const gpus=body.gpus;
+ if(!gpus.length)return $('#runstatus').textContent='Select at least one GPU.';
+ $('#runstatus').innerHTML='<span class="spin"></span>starting…';
+ try{const j=await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  $('#runstatus').innerHTML='<span class="spin"></span>running: '+j.runId.slice(0,8)+'…';pollRuns();
+ }catch(e){$('#runstatus').textContent='error: '+e.message}
+}
+async function cancelRuns(){try{await api('/api/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({runId:'*'})});$('#footstatus').textContent='cancel requested'}catch(e){alert(e.message)}}
+let pollTimer=null;
+async function pollRuns(){
+ clearTimeout(pollTimer);
+ try{const j=await api('/api/run-status');const runs=j.runs||[];
+  $('#footruns').textContent=runs.length?`${runs.filter(r=>r.running).length} run(s) active`:'';
+  if(runs.some(r=>r.running)){pollTimer=setTimeout(pollRuns,2000);$('#runstatus').innerHTML='<span class="spin"></span>benchmark running — poll results after finish'}
+  else if(runs.length){loadResults();$('#runstatus').textContent='finished — see Results & scores'}
+ }catch{}
+}
+$$('#nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$('#overlay').onclick=e=>{if(e.target.id==='overlay')closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+(async function init(){
+ try{CAT=(await api('/api/catalog')).entries;renderGrid('benchmark')}catch(e){$('#main').innerHTML=`<div class="empty">Cannot reach server: ${esc(e.message)}</div>`}
+ refreshSys();setInterval(refreshSys,5000);pollRuns();setInterval(pollRuns,5000);
+ $('#footstatus').textContent='connected';
+})();
+</script>
+</body>
+</html>
