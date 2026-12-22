@@ -121,6 +121,9 @@ pre.log{background:rgba(5,5,5,.7);border:1px solid var(--edge);border-radius:14p
 .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--graphite);border-top-color:#a78bfa;border-radius:50%;animation:sp .9s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 footer{padding:7px 18px;border-top:1px solid var(--edge);color:var(--silver);font-size:11.5px;display:flex;gap:16px;align-items:center;background:rgba(13,13,15,.5);backdrop-filter:blur(24px)}
+.quick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px;padding:16px;border:1px solid var(--edge-hi);border-radius:14px;background:var(--glass)}
+.quick h2{font-size:16px;margin:0 0 4px}.quick p{color:var(--silver);font-size:12px}.quick .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.quick button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -191,9 +194,33 @@ function tileHTML(e){
   <div class="name">${esc(e.name)}</div>
   <div class="stage ${stageClass(e.stage)}">${esc(e.stage)}</div></div>`;
 }
+function quickPanel(){
+ return `<section class="quick"><div><h2>Quick run</h2><p>Choose a test group to configure and start.</p>
+ <div class="actions">
+ <button class="btn primary" onclick="quickRun('all')">Run all</button>
+ <button class="btn" onclick="quickRun('local')">Run all local</button>
+ <button class="btn" onclick="quickRun('cloud')">Run all cloud</button>
+ <button class="btn" onclick="quickRun('individual')">Run individual tests</button>
+ </div></div></section>`;
+}
+function quickRun(mode){
+ const runnable=CAT.filter(e=>e.category==='benchmark'&&e.id==='llama-bench');
+ if(mode==='cloud'){
+  $('#modal').innerHTML='<h2>Cloud benchmarks</h2><p class="sub">No cloud benchmark adapters are configured in this build. No cloud requests were sent.</p><div class="btnrow"><button class="btn" onclick="closeModal()">Close</button></div>';
+  $('#overlay').classList.add('show');return;
+ }
+ if(mode==='individual'){
+  $('#modal').innerHTML=`<h2>Run individual tests</h2><p class="sub">Select a benchmark to view its setup.</p><div class="btnrow">${CAT.filter(e=>e.category==='benchmark').map(e=>`<button class="btn" data-id="${esc(e.id)}" onclick="openTile(this.dataset.id)">${esc(e.name)}</button>`).join('')}</div><div class="btnrow"><button class="btn" onclick="closeModal()">Close</button></div>`;
+  $('#overlay').classList.add('show');return;
+ }
+ if(!runnable.length){alert('No runnable benchmark adapters are available.');return}
+ openTile(runnable[0].id);
+ const status=$('#runstatus');
+ if(status)status.textContent=mode==='all'?'All available tests: llama-bench. No cloud adapters are configured. Review settings and run.':'All available local tests: llama-bench. Review settings and run.';
+}
 function renderGrid(view){
  const items=CAT.filter(e=>e.category===view);
- $('#main').innerHTML=`<div class="grid">${items.map(tileHTML).join('')}</div>`;
+ $('#main').innerHTML=`${view==='benchmark'?quickPanel():''}<div class="grid">${items.map(tileHTML).join('')}</div>`;
 }
 function renderResults(rows){
  const cols=['started','tool','phase','experiment','status','gpus','model','prompt','generation','repeats','t/s'];
