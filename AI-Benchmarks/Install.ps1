@@ -20,9 +20,6 @@ foreach($name in @('Web-Server.ps1','Tool-Archive.ps1','Tools-Manifest.json','St
  Copy-Item -LiteralPath $src -Destination $dst -Force
 }
 $desktop=[Environment]::GetFolderPath('Desktop');$shell=New-Object -ComObject WScript.Shell
-foreach($mode in @('Launcher','Install','History')){
- $link=$shell.CreateShortcut((Join-Path $desktop "AI Benchmarks - $mode.lnk"));$link.TargetPath="$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe";$link.Arguments="-NoProfile -WindowStyle Hidden -File `"$root\Center.ps1`" -Mode $mode";$link.WorkingDirectory=$root;$link.Save()
-}
 $link=$shell.CreateShortcut((Join-Path $desktop 'AI Benchmark Control Center.lnk'))
 $link.TargetPath="$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 $link.Arguments="-NoProfile -File `"$root\Start-Web.ps1`""
