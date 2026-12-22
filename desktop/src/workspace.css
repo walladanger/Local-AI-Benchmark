@@ -1,0 +1,166 @@
+.helpShade {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: #05050a38;
+  backdrop-filter: blur(18px) brightness(75%);
+}
+.helpShade [role="tooltip"] {
+  position: absolute;
+  box-sizing: border-box;
+  width: min(400px, 100vw - 32px);
+  height: min(380px, 100dvh - 32px);
+  padding: 32px;
+  border: 1px solid #ffffff30;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--fog-a) 42%, #080910),
+    color-mix(in srgb, var(--fog-c) 30%, #080910ee)
+  );
+  color: #f6f5fc;
+  box-shadow: 0 24px 80px #0009;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.helpShade small {
+  letter-spacing: 0.15em;
+  color: #ccc8df;
+}
+.helpShade h2 {
+  font-size: 22px;
+  margin: 24px 0 14px;
+}
+.helpShade p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #dddde8;
+}
+main[data-design] .columns {
+  align-items: stretch;
+  grid-auto-rows: auto;
+}
+main[data-design] .columns > .panel {
+  align-self: stretch;
+  height: auto;
+  margin-block: 0;
+}
+.monitorRail {
+  display: none;
+}
+main[data-design] {
+  max-width: none !important;
+  width: 100%;
+  min-width: 0;
+}
+main[data-design] .tiles.grid {
+  grid-auto-rows: 1fr;
+}
+@media (min-width: 1800px) and (min-aspect-ratio: 2/1) {
+  .benchSpace {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 24px;
+    align-items: start;
+  }
+  .benchSpace main[data-design] {
+    padding: 0;
+    margin: 0;
+  }
+  .monitorRail {
+    position: sticky;
+    top: 24px;
+    height: calc(100dvh - 48px);
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .monitorRail > section {
+    padding: clamp(14px, 1vw, 30px);
+    overflow: auto;
+    border-radius: 18px;
+    margin: 0;
+  }
+  .monitorRail h2,
+  .monitorRail section > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 5px 14px;
+  }
+  .monitorRail section > div {
+    margin-top: clamp(8px, 1.3vh, 22px);
+  }
+  .monitorRail span,
+  .monitorRail meter {
+    grid-column: 1/-1;
+    width: 100%;
+    font-size: 12px;
+    opacity: 0.82;
+  }
+  .monitorRail meter {
+    height: 9px;
+    accent-color: var(--accent);
+  }
+}
+main[data-design] .tiles.grid {
+  grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr)) !important;
+}
+@media (max-width: 1100px) {
+  main[data-design] .tiles.grid {
+    --count: 2;
+  }
+}
+@media (min-width: 1650px) {
+  main[data-design] .tiles.grid {
+    --count: 8;
+  }
+}
+@media (min-width: 1800px) and (max-width: 2499px) and (min-aspect-ratio: 2/1) {
+  main[data-design] .tiles.grid {
+    --count: 4;
+  }
+}
+main[data-design] .tiles.grid:has(> .tile:nth-child(14):last-child) {
+  --count: 7;
+}
+@media (max-width: 1499px) {
+  main[data-design] .tiles.grid:has(> .tile:nth-child(14):last-child) {
+    --count: 2;
+  }
+}
+main[data-design] .tiles.grid > .tile {
+  flex: 1 1 calc((100% + 12px) / var(--count, 4) - 12px);
+  margin: 0;
+  min-width: 0;
+}
+main[data-design] .tiles.grid {
+  gap: 12px !important;
+  align-items: stretch;
+}
+main[data-design] .tiles.grid .face {
+  width: 100%;
+  min-height: 112px;
+}
+.liveLaunch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px;
+  margin: 16px 0;
+}
+.liveLaunch div {
+  flex: 1;
+  min-width: 240px;
+}
+.liveLaunch p {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.liveLaunch button:first-child {
+  background: color-mix(in srgb, var(--fog-a) 65%, #15161c);
+  color: white;
+}

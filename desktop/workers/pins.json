@@ -1,0 +1,47 @@
+{
+  "llama": {
+    "version": "b13171",
+    "assets": [
+      {
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13171/cudart-llama-bin-win-cuda-12.4-x64.zip",
+        "size": 391443627,
+        "sha": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6"
+      },
+      {
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cuda-12.4-x64.zip",
+        "size": 377856069,
+        "sha": "eeb76673d161f9711eccc069628d922ed2e21447f9204908a8b51c48bf07207b"
+      }
+    ]
+  },
+  "KoboldCpp": {
+    "version": "v1.126.2",
+    "assets": [
+      {
+        "url": "https://github.com/LostRuins/koboldcpp/releases/download/v1.126.2/koboldcpp.exe",
+        "size": 660626255,
+        "sha": "2307290b5dd7d8a2c37975344627a10af892393c8dcf9a565ebe49b3e4406847"
+      }
+    ]
+  },
+  "Ninfer": {
+    "version": "v0.16.1-rtx3090",
+    "assets": [
+      {
+        "url": "https://github.com/Don-Chad/ninfer-3090/releases/download/v0.16.1-rtx3090/ninfer-rtx3090-windows-x64-0.16.1-rtx3090.zip",
+        "size": 1190370069,
+        "sha": "e5f76bef32388dae5c5519e5db8177dfe04e46c311730fa6db347cf45056ab16"
+      }
+    ]
+  },
+  "Ollama": {
+    "version": "v0.40.22",
+    "assets": [
+      {
+        "url": "https://github.com/ollama/ollama/releases/download/v0.40.22/ollama-windows-amd64.zip",
+        "size": 1770695005,
+        "sha": "8c07d3b7cdc20d8d5a5e129b44f2001e1bd55a06623c448ddcfa91673103f0a8"
+      }
+    ]
+  }
+}

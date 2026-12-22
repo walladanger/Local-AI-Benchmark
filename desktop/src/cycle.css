@@ -1,0 +1,84 @@
+.cycleBox {
+  margin: 0 0 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  clear: none;
+}
+.cyHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 13px 16px;
+  cursor: pointer;
+}
+.cyHead small {
+  margin-left: auto;
+  opacity: 0.8;
+  font-weight: 400;
+}
+.cyBody {
+  padding: 0 17px 16px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.cyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.cyGrid > div {
+  min-width: 0;
+}
+.cyBody h3 {
+  margin: 15px 0 10px;
+  font-size: 14px;
+}
+.cyBody p,
+.cyBody summary {
+  font-size: 12px;
+  opacity: 0.86;
+  line-height: 1.55;
+  margin: 9px 0;
+}
+.cyBody .btn,
+.cyBody select,
+.cyBody input:not([type="checkbox"]) {
+  margin: 4px 6px 4px 0;
+  max-width: 100%;
+}
+.cyBody label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cyBody input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #9082ed;
+  flex: none;
+}
+.cyBody [aria-pressed="true"] {
+  background: #8873ed42;
+  border-color: #9486ef;
+}
+.cyList {
+  max-height: 215px;
+  overflow: auto;
+}
+.cyBody [role="alert"] {
+  color: #ed8585;
+}
+@media (max-width: 930px) {
+  .cyGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .cyHead small {
+    display: none;
+  }
+}
