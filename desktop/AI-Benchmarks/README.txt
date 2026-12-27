@@ -1,0 +1,9 @@
+AI Benchmark Control Center v0.4 DEVELOPMENT HANDOFF
+Do not treat as a production installer. Windows/PowerShell and real GPU execution not tested.
+The previous source is in original/AI-Benchmarks in the handoff package. Preserve it.
+For a development smoke test only: extract the entire package; use AI-Benchmarks/Install.cmd on Windows. This copies launcher files to D:\AI-Benchmarks, backs up overwritten launcher files, creates shortcuts, and opens the launcher. It does NOT automatically install the third-party dependencies in this revision. Windows policy may require approved script signing/unblocking; do not change machine policy to bypass it.
+New UI: benchmark grid, runtime grid, per-app dashboards, hardware header, llama-bench GUI model/executable selection and numeric presets, selected UUIDs, per-run raw output, launcher log and a basic spreadsheet-style run history plus selected-run throughput chart. Native GUI registration/launch is manual and unrestricted. Most adapters are deliberately marked pending, not functional. Existing dependency-install code is preserved in the original archive for audit and repair. Do not execute it blindly.
+Dual 3090 is the default. Any explicitly selected GPU combination is allowed, including mixed 3090/4070, only after opt-in and confirmation for mixed workloads. No automatic all-three or fallback. GPU-Z excluded. The llama-bench worker validates the selected UUIDs before running; actual GPU utilization is not independently verified. Do not run unattended until timeout, thermal guards, cancellation and process cleanup are implemented.
+See PRODUCTION-SPEC.md, AGENT-PROMPT.md and STATUS.md at package root. Preserve existing results, tools, models and user configuration.
+
+v0.4: existing three runtime tiles now contain format, upstream links, limitations and planned settings. These are informational dashboards only; no new runtime installer or launch adapter is implemented. See production specification.

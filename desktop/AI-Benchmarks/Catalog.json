@@ -1,0 +1,297 @@
+[
+  {
+    "id": "LocalLLM",
+    "name": "Local LLM Benchmark Suite",
+    "url": "https://github.com/Maximo101/Local-LLM-Benchmark",
+    "description": "API / web dashboard",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "llama-bench",
+    "name": "llama-bench",
+    "url": "https://github.com/ggml-org/llama.cpp/releases",
+    "description": "CUDA CLI",
+    "category": "benchmark",
+    "stage": "Prototype adapter"
+  },
+  {
+    "id": "Unlock",
+    "name": "Windows GPU Unlock Benchmark",
+    "url": "https://github.com/impacifist/Windows-GPU-UNLOCK",
+    "description": "FP16 / BF16 / FP32",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "nvbandwidth",
+    "name": "NVIDIA nvbandwidth",
+    "url": "https://github.com/NVIDIA/nvbandwidth",
+    "description": "PCIe / GPU bandwidth",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "MLPerf",
+    "name": "MLPerf Client",
+    "url": "https://mlcommons.org/benchmarks/client/",
+    "description": "Standardized AI",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "gBench",
+    "name": "gBench",
+    "url": "https://github.com/google-deepmind/gbench",
+    "description": "Quality / coding",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "OCCT",
+    "name": "OCCT",
+    "url": "https://www.ocbase.com/",
+    "description": "Stability / VRAM",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "HWiNFO",
+    "name": "HWiNFO64",
+    "url": "https://www.hwinfo.com/download/",
+    "description": "Sensors / telemetry",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "Procyon",
+    "name": "UL Procyon AI Text Generation",
+    "url": "https://benchmarks.ul.com/procyon/ai-text-generation-benchmark",
+    "description": "AI inference",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "LocalScore",
+    "name": "LocalScore",
+    "url": "https://www.localscore.ai/",
+    "description": "Standardized LLM",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "gpu-bench",
+    "name": "gpu-bench",
+    "url": "https://github.com/binbinsh/gpu-bench",
+    "description": "CUDA compute",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "AIDA64",
+    "name": "AIDA64 Extreme",
+    "url": "https://www.aida64.com/downloads",
+    "description": "GPGPU",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "GeekbenchAI",
+    "name": "Geekbench AI",
+    "url": "https://www.geekbench.com/ai/",
+    "description": "AI inference",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "llmservebench",
+    "name": "llmservebench",
+    "url": "https://github.com/Asahi-Prv/llmservebench",
+    "description": "Serving performance",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "GuideLLM",
+    "name": "GuideLLM",
+    "url": "https://github.com/vllm-project/guidellm",
+    "description": "Serving / concurrency",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "3DMark",
+    "name": "3DMark",
+    "url": "https://benchmarks.ul.com/3dmark",
+    "description": "Graphics / PCIe",
+    "category": "benchmark",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "llama",
+    "name": "Official llama.cpp",
+    "url": "https://github.com/ggml-org/llama.cpp",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "QwenEngine",
+    "name": "Qwen Engine llama.cpp",
+    "url": "https://github.com/Cirius0310/qwen-engine-llama.cpp",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "Ampere",
+    "name": "llamAmpere / 3090 variants",
+    "url": "",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "DFlash",
+    "name": "DFlash-enabled llama.cpp",
+    "url": "",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "Ollama",
+    "name": "Ollama",
+    "url": "https://ollama.com/",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "LMStudio",
+    "name": "LM Studio",
+    "url": "https://lmstudio.ai/",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "ExLlamaV3",
+    "name": "ExLlamaV3",
+    "url": "https://github.com/turboderp-org/exllamav3",
+    "description": "EXL3 / tensor and expert parallelism",
+    "category": "runtime",
+    "stage": "Adapter required",
+    "modelFormats": [
+      "EXL3"
+    ],
+    "dashboardNotes": "Use compatible EXL3 models, not GGUF. Official recommended API server: TabbyAPI. Match Windows CUDA, PyTorch, Python and extension wheel; test available parallel modes on the exact installed library/server pair. Mixed GPUs require explicit approval.",
+    "controls": [
+      "EXL3 model directory",
+      "Version and dependency environment",
+      "GPU UUID selection",
+      "Supported tensor / expert parallel mode",
+      "GPU allocation and cache quantization",
+      "Context, concurrency, API endpoint",
+      "TabbyAPI lifecycle and API benchmark"
+    ],
+    "docs": [
+      "https://github.com/turboderp-org/exllamav3",
+      "https://github.com/theroyallab/tabbyAPI"
+    ]
+  },
+  {
+    "id": "KoboldCpp",
+    "name": "KoboldCpp",
+    "url": "https://github.com/LostRuins/koboldcpp",
+    "description": "GGUF / CUDA / configurable GPU split",
+    "category": "runtime",
+    "stage": "Adapter required",
+    "modelFormats": [
+      "GGUF"
+    ],
+    "dashboardNotes": "Windows portable CUDA executable. Separate GPU distribution ratios from the actual split algorithm. Row split is legacy and removed in newer CUDA releases; show it only for verified compatible builds. Mask selected GPU UUIDs before startup; do not use unmasked All.",
+    "controls": [
+      "Model and build version",
+      "GPU UUID selection",
+      "Tensor distribution ratios",
+      "Layer / tensor / legacy row mode (version-gated)",
+      "Context, GPU layers, batch, KV quantization",
+      "Native GUI or scripted server",
+      "Port and API benchmark"
+    ],
+    "docs": [
+      "https://github.com/LostRuins/koboldcpp/wiki",
+      "https://github.com/LostRuins/koboldcpp/releases",
+      "https://github.com/LostRuins/koboldcpp.net/blob/main/src/content/docs/docs/hardware/multi-gpu.mdoc"
+    ]
+  },
+  {
+    "id": "KoboldVariants",
+    "name": "KoboldCpp variants",
+    "url": "",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "Ninfer",
+    "name": "NInfer-3090",
+    "url": "https://github.com/Don-Chad/ninfer-3090",
+    "description": "SM86 / native Windows / specialized models",
+    "category": "runtime",
+    "stage": "Adapter required",
+    "modelFormats": [
+      ".ninfer"
+    ],
+    "windowsMultiGpu": "Unverified; disabled until qualified",
+    "dashboardNotes": "Native Windows RTX 3090 / 3090 Ti profiles. Select one 3090 by default; allow separate single-GPU instances only after validation. Linux pipeline route is experimental and not requalified for the current context engine. Do not offer 4070 or Windows shared multi-GPU presets without evidence. Use supported .ninfer artifacts, not arbitrary GGUF.",
+    "controls": [
+      "Windows release or separate Linux build",
+      "Supported .ninfer artifact",
+      "Single selected RTX 3090",
+      "DFlash2 / MTP profiles (version-gated)",
+      "Context cap, lanes, VRAM reserve",
+      "Local API port and health",
+      "Experimental Linux pipeline qualification"
+    ],
+    "docs": [
+      "https://github.com/Don-Chad/ninfer-3090/releases",
+      "https://github.com/Don-Chad/ninfer-3090/blob/master/README.md",
+      "https://github.com/Don-Chad/ninfer-3090/blob/master/docs/maintainer/launcher-profiles.md",
+      "https://github.com/ashalliants/ninfer-3090"
+    ]
+  },
+  {
+    "id": "Unsloth",
+    "name": "Unsloth",
+    "url": "https://github.com/unslothai/unsloth",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "vLLM",
+    "name": "vLLM",
+    "url": "https://github.com/vllm-project/vllm",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "Strata",
+    "name": "Strata",
+    "url": "",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  },
+  {
+    "id": "Custom",
+    "name": "Custom local provider",
+    "url": "",
+    "description": "Model runtime / provider",
+    "category": "runtime",
+    "stage": "Adapter required"
+  }
+]

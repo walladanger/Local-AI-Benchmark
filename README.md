@@ -1,34 +1,15 @@
-# Local AI Benchmark
+# AI Benchmark Control Center
 
-AI Benchmark Control Center is a Windows PowerShell and local web dashboard for managing AI benchmark tools, inference runtimes and GPU assignments.
+Windows desktop control center for AI benchmarks, local inference runtimes, GPU telemetry and result reporting.
 
-## Current development build
+## Current desktop source
 
-- 16 benchmark entries and 14 runtime entries in the catalog.
-- Hardware header, benchmark and runtime dashboards, run history, logs and throughput chart.
-- llama-bench worker with GPU UUID selection and explicit mixed-GPU opt-in.
-- Most adapters remain pending. Review [STATUS.md](STATUS.md) and [PRODUCTION-SPEC.md](PRODUCTION-SPEC.md) for verification and limitations.
+The v0.10.0 React/Tauri application lives in [desktop](desktop/README.md). It includes three-GPU controls, visual presets, resource monitoring and benchmark workflows. See the desktop README for setup, safeguards and limitations.
 
-## Start the dashboard
+For development, install Node.js, Rust and the Windows Tauri prerequisites, plus Python dependencies for the workers. From `desktop` run `npm ci`, then `npm run build` and `npm test`. See [build notes](desktop/BUILD.md) and [packaging instructions](desktop/packaging/README.md) for Windows packaging.
 
-On Windows with PowerShell, run from the repository root.
+## Previous implementation
 
-```powershell
-.\AI-Benchmarks\Start-Web.ps1
-```
+The PowerShell and local web dashboard remains in `AI-Benchmarks/`. Its [original instructions](docs/legacy-readme.md) and history are preserved. Start it with `AI-Benchmarks/Start-Web.ps1` on Windows.
 
-The launcher opens the loopback dashboard on port 8765. Keep the server console open. For the development installer, inspect and run `AI-Benchmarks\Install.cmd`. It installs launcher files and creates shortcuts. Third-party tools are managed separately. Review the script before installing.
-
-## Tests
-
-```powershell
-.\tests\Test-Core.ps1
-.\tests\Test-ToolArchive.ps1
-python -m unittest discover -s tests -p "test_*.py"
-```
-
-The repository excludes downloaded executables, models, logs and results. Tool downloads are defined in `AI-Benchmarks/Tools-Manifest.json`. Review provenance and checksums before use. No benchmark runs automatically from this README.
-
-## Development
-
-Read [AGENT-PROMPT.md](AGENT-PROMPT.md), [PRODUCTION-SPEC.md](PRODUCTION-SPEC.md) and [STATUS.md](STATUS.md). Preserve user data and review pending adapters, cancellation and thermal safeguards before unattended runs.
+Source control excludes downloaded runtimes, model weights, build outputs and private logs. Desktop releases and hardware qualification are separate from source publication.
