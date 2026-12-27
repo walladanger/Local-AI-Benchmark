@@ -1,3 +1,9 @@
+## First-run setup
+
+Open Benchmarks or Install & repair and select **Auto setup**. Choose Review only for discovery, Guided setup for the pinned llama-bench package, or Automatic tools for llama-bench and NVIDIA bandwidth preparation. Review the Windows confirmation to open the styled setup terminal. Downloads run in the current app session and verified packages are staged under Data/tools. The terminal reports progress and can be closed without stopping the app.
+
+Automatic bandwidth preparation may require CUDA Toolkit, CMake and Visual Studio C++ already installed. If prerequisites are missing, the terminal reports what to install before retrying. After setup, select an existing GGUF model and configure a supervised benchmark. Setup does not start a benchmark or install drivers or models.
+
 # Windows desktop build
 
 On Benchmarks, choose **Download benchmark** to install verified llmservebench packages locally. Confirm the download and keep Control Center open. In the browser dashboard select your running OpenAI-compatible endpoint and model, then start the run. Results appear in that dashboard. The Advanced CLI workflow remains separate.

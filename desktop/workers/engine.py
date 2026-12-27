@@ -364,6 +364,12 @@ def install(t, j):
                     check(done <= total, "Unexpected download size.")
                     out.write(block)
                     j["message"] = f"Downloading {done*100//total}%"
+                    bucket = done * 20 // total
+                    if j.get("firstRun") and bucket != j.get("setupBucket"):
+                        j["setupBucket"] = bucket
+                        tmp_status = ROOT / "first-run-status.tmp"
+                        tmp_status.write_text(dump(dict(message=key + " " + j["message"], done=False)), encoding="utf-8")
+                        tmp_status.replace(ROOT / "first-run-status.json")
             j["message"] = "Checking SHA-256"
             check(
                 f.stat().st_size == a["size"] and sha(f) == a["sha"],
@@ -2027,9 +2033,6 @@ if __name__ == "__main__":
                 log("Runtime inventory",f"{tool} {item['version']} present={Path(item['path']).is_file()}")
     threading.excepthook=lambda args:failure("Worker thread failure",args.exc_value)
     threading.Thread(target=monitor, daemon=True).start()
-    if WIN and not get("prepared10",False):
-        put("prepared10",True)
-        suite.launch(sys.modules[__name__],"prepare",{})
     for line in sys.stdin:
         try:
             q = json.loads(line)

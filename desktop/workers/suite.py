@@ -119,30 +119,51 @@ def setup_nv(e, j):
 
 
 def prepare(e, j, a):
-    e.put("discovered", discover(e))
-    tools = a.get("tools", ["llama-bench", "nvbandwidth"])
-    for t in tools:
-        if j["stop"].is_set():
-            break
-        if t not in ("llama-bench", "nvbandwidth", "KoboldCpp", "Ollama", "Ninfer"):
-            continue
-        if t in e.get("builds", {}) and any(
-            Path(x["path"]).is_file() for x in e.get("builds", {})[t]
-        ):
-            continue
-        j["message"] = "Preparing " + t
-        try:
-            if t == "nvbandwidth":
-                setup_nv(e, j)
-            else:
-                e.install(t, j)
-            msg = "Ready"
-        except InterruptedError:
-            break
-        except Exception as ex:
-            msg = str(ex)[:400]
-            e.failure(t + " preparation", ex)
-        e.put("setupStatus", {**e.get("setupStatus", {}), t: msg})
+    status = e.ROOT / "first-run-status.json"
+    errors = []
+    j["firstRun"] = bool(a.get("firstRun"))
+
+    def progress(message, done=False):
+        if a.get("firstRun"):
+            tmp = status.with_suffix(".tmp")
+            tmp.write_text(e.dump(dict(message=message, done=done)), encoding="utf-8")
+            tmp.replace(status)
+
+    try:
+        progress("Detecting installed tools")
+        e.put("discovered", discover(e))
+        tools = a.get("tools", ["llama-bench", "nvbandwidth"])
+        for t in tools:
+            if j["stop"].is_set():
+                errors.append("Setup cancelled")
+                break
+            if t not in ("llama-bench", "nvbandwidth", "KoboldCpp", "Ollama", "Ninfer"):
+                continue
+            if t in e.get("builds", {}) and any(Path(x["path"]).is_file() for x in e.get("builds", {})[t]):
+                progress(t + " already installed")
+                continue
+            j["message"] = "Preparing " + t
+            progress(j["message"])
+            try:
+                if t == "nvbandwidth":
+                    setup_nv(e, j)
+                else:
+                    e.install(t, j)
+                msg = "Ready"
+            except InterruptedError:
+                errors.append("Setup cancelled")
+                break
+            except Exception as ex:
+                msg = str(ex)[:400]
+                errors.append(t + ": " + msg)
+                e.failure(t + " preparation", ex)
+            e.put("setupStatus", {**e.get("setupStatus", {}), t: msg})
+            progress(t + ": " + msg)
+    except Exception as ex:
+        errors.append(str(ex)[:400])
+        raise
+    finally:
+        progress("Setup needs attention: " + "; ".join(errors) if errors else "Setup complete. Return to Control Center to select a model and configure a test.", True)
 
 
 def release(e, before, stop, tries=46):

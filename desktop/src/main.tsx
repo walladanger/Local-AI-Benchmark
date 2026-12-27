@@ -46,7 +46,7 @@ import {
   type Obj,
   type Tool,
 } from "./core";
-import { Dashboard, Installer } from "./setup";
+import { AutoSetup, Dashboard, Installer } from "./setup";
 import Monitor from "./monitor";
 import Results from "./results";
 import Theme from "./theme";
@@ -831,6 +831,7 @@ function App() {
             !tool &&
             page < 2 &&
             state.system.gpus.length > 0 && <Selector />}
+          {!tool && page === 0 && <AutoSetup />}
           {!tool && page === 0 && <Cycle />}
           {state.jobs.map((j: Obj) => (
             <div className="job glass" key={j.id}>

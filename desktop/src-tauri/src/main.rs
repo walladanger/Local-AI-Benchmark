@@ -154,6 +154,7 @@ impl Worker {
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum Action {
+    Autosetup,
     Cycle, Driver, Prepare, Reports,
     State,
     Snapshot,
@@ -203,6 +204,32 @@ fn run(action: Action, mut data: Value, bridge: Bridge) -> Result<Value> {
     }
     let mut approved = false;
     let op = match action {
+        Action::Autosetup => {
+            let mode = data["mode"].as_str().unwrap_or("");
+            let tools: Vec<&str> = match mode {
+                "review" => vec![],
+                "guided" => vec!["llama-bench"],
+                "automatic" => vec!["llama-bench", "nvbandwidth"],
+                _ => return Err("Choose a setup level.".into()),
+            };
+            if !confirm("Open the setup terminal and run the selected setup? Downloads are verified against pinned hashes. NVIDIA bandwidth tools may require CUDA, CMake and Visual Studio. No models or drivers will be installed and no benchmarks will run.") {
+                return Ok(Value::Null);
+            }
+            let dir = directory().join("Data");
+            fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+            let status = dir.join("first-run-status.json");
+            fs::write(&status, r#"{"message":"Starting setup","done":false}"#).map_err(|e| e.to_string())?;
+            let powershell = PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows directory unavailable")?)
+                .join("System32/WindowsPowerShell/v1.0/powershell.exe");
+            Command::new(powershell)
+                .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
+                .arg(directory().join("workers/first-run.ps1"))
+                .arg("-StatusPath").arg(status)
+                .creation_flags(0x00000010)
+                .spawn().map_err(|e| format!("Could not open setup terminal: {e}"))?;
+            data = json!({"tools": tools, "firstRun": true});
+            "prepare"
+        }
         Action::Prepare => {
             data=json!({});
             "prepare"

@@ -94,12 +94,46 @@ function Tools({ tool, choose }: { tool: Tool; choose?: (v: string) => void }) {
     </div>
   );
 }
+export function AutoSetup() {
+  const { call, notify } = useCenter();
+  const [expanded, expand] = useState(false);
+  const [mode, select] = useState("guided");
+  const [busy, setBusy] = useState(false);
+  const levels = [
+    ["review", "Review only", "Detect installed tools and show setup status. No downloads."],
+    ["guided", "Guided setup", "Detect tools and install the pinned llama-bench package if missing."],
+    ["automatic", "Automatic tools", "Prepare llama-bench and NVIDIA bandwidth tools. Bandwidth compilation may require CUDA, CMake and Visual Studio."],
+  ];
+  return <section className="glass panel">
+    <div className="toolbar"><div><h2>First-run setup</h2>
+      <p>Choose how much setup to automate. No models, drivers or benchmark runs are started.</p></div>
+      <Button onClick={() => expand(!expanded)}><ShieldCheck /> Auto setup</Button>
+    </div>
+    {expanded && <div className="sub">
+      {levels.map(([value, title, description]) => <p key={value}>
+        <label><input type="radio" name="setup-level" value={value} checked={mode === value}
+          onChange={() => select(value)} /> <b>{title}</b> — {description}</label>
+      </p>)}
+      <Button disabled={busy} onClick={async () => {
+        setBusy(true);
+        try {
+          if (await call("autosetup", { mode })) {
+            notify("Setup started. Follow progress in the terminal.");
+            expand(false);
+          }
+        } finally { setBusy(false); }
+      }}><Play /> Review and open setup terminal</Button>
+    </div>}
+  </section>;
+}
 export function Installer() {
   const { status, open, call, notify } = useCenter(),
     [report, reportSet] = useState<Obj>({}),
     [busy, setBusy] = useState(false),
     [q, set] = useState("");
   return (
+    <>
+    <AutoSetup />
     <section className="glass panel">
       <div className="toolbar">
         <h2>Install & repair</h2>
@@ -170,6 +204,7 @@ export function Installer() {
           </div>
         ))}
     </section>
+    </>
   );
 }
 export function Dashboard({ tool }: { tool: Tool }) {

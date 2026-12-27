@@ -20,7 +20,7 @@ for name,digest in {'nvidia_ml_py-13.620.70-py3-none-any.whl': 'fc0f62c93a180e6b
 shutil.copyfile(bin_dir/'obsidian-bench.exe',out/'AI-Benchmark.exe')
 shutil.copyfile(bin_dir/'WebView2Loader.dll',out/'WebView2Loader.dll')
 (out/'workers').mkdir()
-for f in ('pins.json','serve-pins.json','live_bench.py','engine.py','suite.py','transfer.py','system_data.py','resources.py','Catalog.json'):shutil.copy2(src/'workers'/f,out/'workers')
+for f in ('first-run.ps1','pins.json','serve-pins.json','live_bench.py','engine.py','suite.py','transfer.py','system_data.py','resources.py','Catalog.json'):shutil.copy2(src/'workers'/f,out/'workers')
 for f in ('README.md','NOTICES.txt','MONITOR-LICENSE.txt'):shutil.copy2(src/f,out)
 (out/'.obsidian-070').write_text('AI Benchmark Control Center 0.10.0')
 (out/'SHA256SUMS.txt').write_text(''.join(f'{sha(f)}  {f.relative_to(out).as_posix()}\n' for f in sorted(out.rglob('*')) if f.is_file()))
