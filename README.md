@@ -2,6 +2,8 @@
 
 Windows desktop control center for AI benchmarks, local inference runtimes, GPU telemetry and result reporting.
 
+Full project documentation, architecture diagrams and the visual dashboard live in [docs/](docs/index.html) (`docs/project-summary.md` and `docs/project-summary.docx` included).
+
 ## Current desktop source
 
 The v0.10.0 React/Tauri application lives in [desktop](desktop/README.md). It includes three-GPU controls, visual presets, resource monitoring and benchmark workflows. See the desktop README for setup, safeguards and limitations.

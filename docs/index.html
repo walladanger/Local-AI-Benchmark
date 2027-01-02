@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Benchmark Control Center — Project Dashboard</title>
+<meta name="description" content="Documentation dashboard for the Local-AI-Benchmark project: a Windows desktop control center for local AI benchmarks, inference runtimes, GPU telemetry and result reporting.">
+<link rel="stylesheet" href="assets/obsidian-glass.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot"></span> AI Benchmark Control Center</a>
+    <nav>
+      <a href="#architecture">Architecture</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#components">Components</a>
+      <a href="#guards">Guardrails</a>
+      <a href="#docs">Docs</a>
+      <a class="gh" href="https://github.com/walladanger/Local-AI-Benchmark">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="kicker">v0.10.0 · Obsidian Edition · Windows 11 x64</span>
+      <h1>Supervised local AI benchmarking on a three-GPU workstation</h1>
+      <p class="lede">
+        A Tauri + React desktop control center for local LLM benchmarks, inference runtimes,
+        GPU telemetry and result reporting — with explicit GPU selection, thermal guards and
+        placement-verified scores. Everything stays local.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="project-summary.md">Read the project summary</a>
+        <a class="btn btn-ghost" href="https://github.com/walladanger/Local-AI-Benchmark">Browse the source</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat glass reveal"><div class="num">16</div><div class="lbl">Benchmark tools</div></div>
+        <div class="stat glass reveal"><div class="num">14</div><div class="lbl">Model runtimes</div></div>
+        <div class="stat glass reveal"><div class="num">3</div><div class="lbl">GPUs supervised</div></div>
+        <div class="stat glass reveal"><div class="num">382<em>GB</em></div><div class="lbl">GGUF library</div></div>
+        <div class="stat glass reveal"><div class="num">8</div><div class="lbl">Pipeline stages</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ARCHITECTURE ============ -->
+  <section id="architecture">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="tag teal">Architecture</span>
+        <h2>One control center, everything local</h2>
+        <p>The desktop app supervises NVIDIA GPUs through the driver, scans the local model library,
+        spawns benchmark and runtime processes with scoped CUDA environments, and records every result
+        into local stores. The GitHub repository carries source only.</p>
+      </div>
+      <figure class="figure glass reveal">
+        <img src="diagrams/high-level-architecture.drawio.png" alt="High-level architecture diagram: the control center connects the operator to the NVIDIA driver, model library, inference runtimes, benchmark tools and local data stores">
+        <figcaption>High-level architecture (C4 context) — editable source in <code>diagrams/high-level-architecture.drawio</code></figcaption>
+      </figure>
+
+      <div class="grid cols-3" style="margin-top:22px">
+        <div class="card glass reveal">
+          <div class="icon teal">▦</div>
+          <h3>Desktop app v0.10.0</h3>
+          <p>Tauri (Rust) shell with a React/TypeScript front end in WebView2. Phone-style tile grid,
+          per-app dashboards, presets, guards and telemetry.</p>
+        </div>
+        <div class="card glass reveal">
+          <div class="icon blue">⚙</div>
+          <h3>Python workers</h3>
+          <p>Embedded CPython 3.13 engines orchestrate benchmarks, sample NVML telemetry and manage
+          first-run setup, driver transfers and live llama-bench runs.</p>
+        </div>
+        <div class="card glass reveal">
+          <div class="icon violet">◈</div>
+          <h3>Obsidian visual system</h3>
+          <p>Nine switchable presets — Black Glass, Vortex, Lagoon, Copper Console, Daylight and more —
+          driven by a shared theme layer.</p>
+        </div>
+        <div class="card glass reveal">
+          <div class="icon amber">⛁</div>
+          <h3>Local data stores</h3>
+          <p>SQLite history, JSONL logs and PDF/XLSX/CSV exports live in <code>Data/</code> beside the app.
+          Models stay in <code>D:\MODELS</code>. Nothing is uploaded.</p>
+        </div>
+        <div class="card glass reveal">
+          <div class="icon rose">🛡</div>
+          <h3>Fail-closed safety</h3>
+          <p>Unknown UUIDs fail closed, mixed 3090/4070 inference requires fresh confirmation on every
+          launch, and unverified placement is never ranked.</p>
+        </div>
+        <div class="card glass reveal">
+          <div class="icon teal">⟲</div>
+          <h3>Legacy preserved</h3>
+          <p>The PowerShell/WinForms launcher and localhost web dashboard remain in
+          <code>AI-Benchmarks/</code>, sharing the same catalog and result formats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PIPELINE ============ -->
+  <section id="pipeline">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="tag blue">Processing pipeline</span>
+        <h2>From tile click to verified report</h2>
+        <p>Every supervised run moves through eight stages. Failures stay visible — they are never
+        zero-filled, hidden, or promoted to the high-score view.</p>
+      </div>
+      <figure class="figure glass reveal">
+        <img src="diagrams/processing-pipeline.drawio.png" alt="Processing pipeline diagram: tile selection through dashboard, preflight, scoped worker launch, guarded runs, placement verification, result recording and reports">
+        <figcaption>Supervised benchmark pipeline — editable source in <code>diagrams/processing-pipeline.drawio</code></figcaption>
+      </figure>
+
+      <div class="steps" style="margin-top:22px">
+        <div class="step glass reveal"><div><h3>Tile selection</h3><p>Pick a benchmark or runtime tile from the phone-style grid.</p></div></div>
+        <div class="step glass reveal"><div><h3>Per-app dashboard</h3><p>GPU UUID picker, Quick/Diagnostic/Extended presets, model browse and prerequisites.</p></div></div>
+        <div class="step glass reveal"><div><h3>Preflight checks</h3><p>Executable hash, model fingerprint, free VRAM, mixed-GPU opt-in confirmation. Unknown UUIDs fail closed.</p></div></div>
+        <div class="step glass reveal"><div><h3>Scoped worker launch</h3><p>A fresh process per workload with <code>CUDA_VISIBLE_DEVICES</code> set per child only — never globally.</p></div></div>
+        <div class="step glass reveal"><div><h3>Measured runs with guards</h3><p>Prompt sweeps 512 → 32,768, 128-token generation, 3 repeats, 82&nbsp;°C guard, 3,584&nbsp;MiB free-VRAM threshold on the 4070.</p></div></div>
+        <div class="step glass reveal"><div><h3>Placement verification</h3><p>NVML confirms which cards actually ran the job. Unverified placement means an unverified score.</p></div></div>
+        <div class="step glass reveal"><div><h3>Result recording</h3><p>Per-run JSON, progress batches, metrics and telemetry into SQLite history with PRE/POST pairing.</p></div></div>
+        <div class="step glass reveal"><div><h3>Reports &amp; comparison</h3><p>PDF/XLSX/CSV/TXT exports, PRE/POST graphs and a high-score view for complete, verified runs only.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPONENTS ============ -->
+  <section id="components">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="tag amber">Core components</span>
+        <h2>Three layers, one catalog</h2>
+        <p>A React front end, a Rust native shell and Python workers share a single
+        <code>Catalog.json</code> registry of 16 benchmarks and 14 runtimes — mirrored by the legacy
+        PowerShell implementation.</p>
+      </div>
+      <figure class="figure glass reveal">
+        <img src="diagrams/component-relationships.drawio.png" alt="Component relationships diagram: React frontend, Tauri shell, Python workers, catalog registry, data stores and the legacy PowerShell layer">
+        <figcaption>Component relationships (C4 component) — editable source in <code>diagrams/component-relationships.drawio</code></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ GUARDRAILS ============ -->
+  <section id="guards">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="tag rose">Rules &amp; guardrails</span>
+        <h2>Supervised, confirmed, local</h2>
+        <p>The contract in <code>PRODUCTION-SPEC.md</code> defines what the control center may and may
+        never do with your hardware.</p>
+      </div>
+      <div class="rules">
+        <div class="rule-list do glass reveal">
+          <h3>✓ Always</h3>
+          <ul>
+            <li>Select GPUs by actual UUID; default compute is the two 3090s.</li>
+            <li>Require explicit per-launch opt-in for mixed 3090/4070 inference.</li>
+            <li>Set CUDA environment variables per child process only.</li>
+            <li>Verify device placement via NVML before ranking scores.</li>
+            <li>Keep failures, skips, OOM and cancellations distinct and visible.</li>
+          </ul>
+        </div>
+        <div class="rule-list dont glass reveal">
+          <h3>✗ Never</h3>
+          <ul>
+            <li>Auto-select all three GPUs or silently include the 4070.</li>
+            <li>Install GPU-Z, unlockers, or touch firmware and power limits.</li>
+            <li>Download models or drivers automatically.</li>
+            <li>Rank manual or unverified results as verified high scores.</li>
+            <li>Upload results or telemetry to any external service.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DOCS ============ -->
+  <section id="docs">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="tag violet">Documentation</span>
+        <h2>Project documents</h2>
+        <p>Generated by the project-documenter workflow. Diagrams are editable draw.io sources with
+        rendered PNGs alongside.</p>
+      </div>
+      <div class="doclinks">
+        <a class="doclink glass reveal" href="project-summary.md">
+          <span class="glyph">MD</span>
+          <span><span class="t">Project summary</span><div class="d">Full generated documentation</div></span>
+        </a>
+        <a class="doclink glass reveal" href="project-summary.docx">
+          <span class="glyph">DOCX</span>
+          <span><span class="t">Project summary (Word)</span><div class="d">With embedded diagram images</div></span>
+        </a>
+        <a class="doclink glass reveal" href="https://github.com/walladanger/Local-AI-Benchmark/blob/main/PRODUCTION-SPEC.md">
+          <span class="glyph">SPEC</span>
+          <span><span class="t">Production spec</span><div class="d">v0.4 implementation contract</div></span>
+        </a>
+        <a class="doclink glass reveal" href="https://github.com/walladanger/Local-AI-Benchmark/blob/main/STATUS.md">
+          <span class="glyph">LOG</span>
+          <span><span class="t">Progress ledger</span><div class="d">Verified / pending / blocked items</div></span>
+        </a>
+        <a class="doclink glass reveal" href="https://github.com/walladanger/Local-AI-Benchmark/tree/main/desktop">
+          <span class="glyph">APP</span>
+          <span><span class="t">Desktop README</span><div class="d">Setup, safeguards and limitations</div></span>
+        </a>
+        <a class="doclink glass reveal" href="diagrams/">
+          <span class="glyph">SVG</span>
+          <span><span class="t">Diagram sources</span><div class="d">Editable .drawio files</div></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>AI Benchmark Control Center · <a href="https://github.com/walladanger/Local-AI-Benchmark">walladanger/Local-AI-Benchmark</a> ·
+    Documentation generated 2027-01-02 · Obsidian Glass theme</p>
+  </div>
+</footer>
+
+<script>
+  // Staggered reveal on scroll
+  const items = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        e.target.style.transitionDelay = (Math.min(i, 6) * 60) + 'ms';
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  items.forEach((el) => io.observe(el));
+</script>
+
+</body>
+</html>

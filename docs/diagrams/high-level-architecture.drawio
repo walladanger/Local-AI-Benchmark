@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net" modified="2027-01-02T00:00:00.000Z" agent="project-documenter" version="24.0.0">
+  <diagram id="ctx" name="High-Level Architecture">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="AI Benchmark Control Center — High-Level Architecture (C4 Context)" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="&lt;b&gt;Owner / Engineer&lt;/b&gt;&lt;br&gt;Windows 11 workstation&lt;br&gt;(Ryzen 7 7800X3D, 64 GB DDR5)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="center" value="AI Benchmark Control Center" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=15;arcSize=8;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="440" y="200" width="380" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="desktop" value="&lt;b&gt;Desktop App v0.10.0&lt;/b&gt;&lt;br&gt;Tauri (Rust) + React/TypeScript&lt;br&gt;WebView2 • Obsidian dark glass UI&lt;br&gt;tile grid, presets, guards, telemetry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="470" y="250" width="320" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="legacy" value="&lt;b&gt;Legacy Web UI (preserved)&lt;/b&gt;&lt;br&gt;PowerShell HttpListener&lt;br&gt;127.0.0.1:8765 JSON API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=12;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="470" y="410" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="workers" value="&lt;b&gt;Python Workers&lt;/b&gt;&lt;br&gt;embedded CPython 3.13&lt;br&gt;benchmark / telemetry engines" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="470" y="530" width="320" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="gpu" value="&lt;b&gt;NVIDIA Driver / NVML / nvidia-smi&lt;/b&gt;&lt;br&gt;2× RTX 3090 24 GiB (PCIe x8/x8)&lt;br&gt;1× RTX 4070 12 GiB (PCIe x1, display)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="120" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="models" value="&lt;b&gt;Model Library&lt;/b&gt;&lt;br&gt;D:\MODELS (GGUF)&lt;br&gt;~382 GB scanned locally" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;size=12;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="270" width="240" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="runtimes" value="&lt;b&gt;Local Inference Runtimes&lt;/b&gt;&lt;br&gt;llama.cpp / llama-bench, Ollama,&lt;br&gt;LM Studio, NInfer-3090,&lt;br&gt;ExLlamaV3 + TabbyAPI, KoboldCpp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="430" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="tools" value="&lt;b&gt;Benchmark Tools&lt;/b&gt;&lt;br&gt;nvbandwidth, gpu-bench,&lt;br&gt;llmservebench, HWiNFO64, OCCT,&lt;br&gt;MLPerf, Procyon … (16 cataloged)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="580" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="data" value="&lt;b&gt;Data Store (Data/)&lt;/b&gt;&lt;br&gt;SQLite results • JSONL logs&lt;br&gt;exports (PDF/XLSX/CSV) • staged tools" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;size=12;" vertex="1" parent="1">
+          <mxGeometry x="460" y="700" width="340" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="github" value="&lt;b&gt;GitHub Repository&lt;/b&gt;&lt;br&gt;walladanger/Local-AI-Benchmark&lt;br&gt;source publication only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="640" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e-user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" parent="1" source="user" target="center">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-user-lbl" value="GUI, presets,&lt;br&gt;explicit confirmations" style="text;html=1;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="300" y="330" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gpu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;" edge="1" parent="1" source="center" target="gpu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gpu-lbl" value="UUID inventory,&lt;br&gt;telemetry, guards" style="text;html=1;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="850" y="180" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e-models" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" edge="1" parent="1" source="center" target="models">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-models-lbl" value="scan, fingerprint" style="text;html=1;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="850" y="290" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-runtimes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#666666;strokeWidth=2;" edge="1" parent="1" source="center" target="runtimes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-runtimes-lbl" value="spawn, health check,&lt;br&gt;scoped CUDA env" style="text;html=1;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="845" y="440" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e-tools" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#666666;strokeWidth=2;" edge="1" parent="1" source="center" target="tools">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-tools-lbl" value="typed CLI adapters,&lt;br&gt;pinned builds + hashes" style="text;html=1;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="845" y="600" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e-data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" edge="1" parent="1" source="center" target="data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#666666;strokeWidth=2;dashed=1;" edge="1" parent="1" source="center" target="github">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-gh-lbl" value="source only — never&lt;br&gt;models, binaries or results" style="text;html=1;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="230" y="560" width="150" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
